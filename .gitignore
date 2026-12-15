@@ -1,0 +1,14 @@
+# data and models (too big / re-downloadable)
+data/raw/
+models/
+
+# secrets — LLM API keys go here, never on GitHub
+.env
+
+# Python / tools
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store

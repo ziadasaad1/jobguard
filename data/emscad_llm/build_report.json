@@ -1,0 +1,50 @@
+{
+  "expected_rewrites": 512,
+  "accepted_rewrites": 478,
+  "missing_or_rejected": 34,
+  "rejection_rate": 0.0664,
+  "per_model": {
+    "gemini-3.1-flash-lite": 128,
+    "gpt-4o-mini": 123,
+    "openai/gpt-oss-120b": 100,
+    "qwen3.5-27b": 127
+  },
+  "per_model_prompt_label": {
+    "gemini-3.1-flash-lite | a_professional": {
+      "real": 32,
+      "fake": 32
+    },
+    "gemini-3.1-flash-lite | b_big_company": {
+      "real": 32,
+      "fake": 32
+    },
+    "gpt-4o-mini | a_professional": {
+      "real": 31,
+      "fake": 30
+    },
+    "gpt-4o-mini | b_big_company": {
+      "real": 32,
+      "fake": 30
+    },
+    "openai/gpt-oss-120b | a_professional": {
+      "real": 24,
+      "fake": 27
+    },
+    "openai/gpt-oss-120b | b_big_company": {
+      "real": 24,
+      "fake": 25
+    },
+    "qwen3.5-27b | a_professional": {
+      "real": 32,
+      "fake": 32
+    },
+    "qwen3.5-27b | b_big_company": {
+      "real": 31,
+      "fake": 32
+    }
+  },
+  "accepted_on_first_try": 455,
+  "needed_retries": 23,
+  "with_soft_flags": 163,
+  "posts_in_subset": 256
+}

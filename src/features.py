@@ -7,7 +7,7 @@ feature survives LLM rewriting, so each group must be testable on its own.
     F1  TF-IDF                         <- Stage 2
     F2  Word2Vec / GloVe embeddings    <- Stage 3
     F3  red flags, NER, style stats    <- Stage 4
-    F4  metadata                       <- Stage 5 (to add)
+    F4  metadata                       <- Stage 5
 
 Input: the cleaned files from text_prep.py (data/interim/*_text.parquet).
 
@@ -26,6 +26,7 @@ nobody overwrites the shared F1 files by accident):
     python src/features.py f1     # TF-IDF (already built and pushed - don't re-run)
     python src/features.py f2     # Word2Vec CBOW + Skip-gram + GloVe
     python src/features.py f3     # red flags + NER + style stats
+    python src/features.py f4     # metadata
 """
 
 import sys
@@ -419,7 +420,107 @@ def build_f3():
     print("\nSaved: data/features/F3_flags_*.parquet, reports/f3_flags.md")
 
 
-BUILDERS = {"f1": build_f1, "f2": build_f2, "f3": build_f3}
+# ---------------------------------------------------------------------------
+# F4 - metadata (the non-text columns of a post)
+# ---------------------------------------------------------------------------
+# Column prefixes = sub-groups:
+#   meta_  yes/no columns from EMSCAD (logo, screening questions, remote, salary)
+#   miss_  text field left EMPTY (Ziad's strongest signal: no company profile)
+#   cat_   one-hot categories (employment type, experience, education, industry, function)
+#
+# Caveat for RQ2 (say it in the paper): LLM rewriting changes only the text, so
+# F4 is identical before and after rewriting. It will look "robust" by design.
+
+F4_BINARY = ["has_company_logo", "has_questions", "telecommuting", "has_salary"]
+F4_MISSING_TEXT = ["company_profile", "requirements", "benefits"]  # title/description are never empty
+F4_CATEGORIES = ["employment_type", "required_experience", "required_education", "industry", "function"]
+F4_ENCODER_PATH = MODELS_DIR / "f4_encoder.joblib"
+F4_MIN_FREQ = 20  # a category needs >= 20 train posts to get its own column; rarer ones -> "infrequent"
+
+
+def make_f4_encoder():
+    """One-hot, fitted on train only. Rare categories (e.g. small industries) are
+    merged into one "infrequent" column so the model can't memorise tiny groups;
+    a category never seen in train goes there too (no crash in the app)."""
+    from sklearn.preprocessing import OneHotEncoder
+    return OneHotEncoder(min_frequency=F4_MIN_FREQ, handle_unknown="infrequent_if_exist",
+                         sparse_output=False, dtype=np.float32)
+
+
+def f4_frame(df, encoder):
+    meta = df[F4_BINARY].astype(int).add_prefix("meta_").reset_index(drop=True)
+    miss = pd.DataFrame({f"miss_{c}": (df[c].fillna("").str.strip() == "").astype(int).to_numpy()
+                         for c in F4_MISSING_TEXT})
+    cats = df[F4_CATEGORIES].fillna("Unknown").astype(str)
+    onehot = pd.DataFrame(encoder.transform(cats),
+                          columns=["cat_" + n for n in encoder.get_feature_names_out(F4_CATEGORIES)])
+    return pd.concat([meta, miss, onehot], axis=1)
+
+
+def build_f4():
+    FEATURES_DIR.mkdir(parents=True, exist_ok=True)
+    data = {name: load_split(name) for name in SPLITS if (INTERIM_DIR / f"{name}_text.parquet").exists()}
+
+    encoder = make_f4_encoder()
+    encoder.fit(data["train"][F4_CATEGORIES].fillna("Unknown").astype(str))
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    joblib.dump(encoder, F4_ENCODER_PATH)
+
+    frames = {}
+    for name, df in data.items():
+        frames[name] = f4_frame(df, encoder)
+        frames[name].to_parquet(FEATURES_DIR / f"F4_meta_{name}.parquet", index=False)
+    n_cat = sum(c.startswith("cat_") for c in frames["train"].columns)
+    print(f"F4 metadata: {frames['train'].shape[1]} columns "
+          f"({len(F4_BINARY)} meta_, {len(F4_MISSING_TEXT)} miss_, {n_cat} cat_) -> data/features/F4_meta_*.parquet")
+
+    # Fake vs real on train for the yes/no columns.
+    tr, y = data["train"], data["train"][LABEL].to_numpy()
+    flags = frames["train"][[c for c in frames["train"].columns if not c.startswith("cat_")]]
+    by_class = pd.DataFrame({"fake": flags[y == 1].mean(), "real": flags[y == 0].mean()})
+    print("\nTrain: share of posts (fake vs real)")
+    print(by_class.round(3).to_string())
+
+    # Categories with the highest fraud rate (only categories with >= 20 train posts).
+    rows = []
+    for col in F4_CATEGORIES:
+        g = tr.groupby(tr[col].fillna("Unknown"))[LABEL].agg(["mean", "size"])
+        g = g[g["size"] >= F4_MIN_FREQ]
+        rows += [(col, idx, r["mean"], int(r["size"])) for idx, r in g.iterrows()]
+    risky = sorted(rows, key=lambda r: -r[2])[:12]
+    print("\nHighest fraud rate by category (train, >= 20 posts; overall rate "
+          f"{y.mean():.1%}):")
+    for col, val, rate, n in risky:
+        print(f"  {col:20s} {val[:35]:35s} {rate:6.1%}  ({n} posts)")
+
+    # Proof for the RQ2 caveat: metadata is unchanged by rewriting.
+    same = None
+    if "llm_original_subset" in data and "llm_rewritten" in data:
+        o = frames["llm_original_subset"].assign(job_id=data["llm_original_subset"]["job_id"].to_numpy())
+        r = frames["llm_rewritten"].assign(job_id=data["llm_rewritten"]["job_id"].to_numpy())
+        merged = r.merge(o, on="job_id", suffixes=("_r", "_o"))
+        cols = [c for c in frames["train"].columns]
+        same = bool(all((merged[c + "_r"] == merged[c + "_o"]).all() for c in cols))
+        print(f"\nF4 identical before/after rewriting on all {len(merged)} rewritten posts: {same}")
+
+    lines = ["# F4 - Metadata", "",
+             f"{frames['train'].shape[1]} columns: meta_ (logo, questions, remote, salary), miss_ (empty text field),",
+             f"cat_ one-hot of {', '.join(F4_CATEGORIES)}; fitted on train,",
+             f"categories with < {F4_MIN_FREQ} train posts merged into one 'infrequent' column.", "",
+             "## Train: share of posts", "", "| feature | fake | real |", "|---|---|---|"]
+    lines += [f"| {k} | {v['fake']:.3f} | {v['real']:.3f} |" for k, v in by_class.iterrows()]
+    lines += ["", f"## Highest fraud rate by category (train, >= {F4_MIN_FREQ} posts; overall {y.mean():.1%})", "",
+              "| column | value | fraud rate | posts |", "|---|---|---|---|"]
+    lines += [f"| {c} | {v} | {rate:.1%} | {n} |" for c, v, rate, n in risky]
+    if same is not None:
+        lines += ["", f"F4 identical before/after LLM rewriting: **{same}**. Rewriting changes only text, "
+                      "so F4 is robust by design (caveat for RQ2)."]
+    Path("reports").mkdir(exist_ok=True)
+    Path("reports/f4_metadata.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"\nSaved: data/features/F4_meta_*.parquet, {F4_ENCODER_PATH}, reports/f4_metadata.md")
+
+
+BUILDERS = {"f1": build_f1, "f2": build_f2, "f3": build_f3, "f4": build_f4}
 
 if __name__ == "__main__":
     groups = [a.lower() for a in sys.argv[1:]]

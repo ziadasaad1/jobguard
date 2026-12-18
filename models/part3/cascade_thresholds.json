@@ -1,0 +1,6 @@
+{
+  "low": 0.0324,
+  "high": 0.481,
+  "ensemble_threshold": 0.2856,
+  "rule": "max 3% of val fakes auto-cleared; auto-FRAUD precision >= 98% on val"
+}

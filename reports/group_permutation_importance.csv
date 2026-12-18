@@ -1,0 +1,8 @@
+group,pr_auc_drop,f1_drop
+F1 TF-IDF words,0.551,0.6602
+F2 embeddings,0.0568,0.0468
+F4 metadata,0.0331,0.0484
+F3 named entities,0.0042,0.0066
+F3 red flags,0.001,0.0072
+F3 contact/money counts,0.0001,0.0015
+F3 style,-0.0002,0.0

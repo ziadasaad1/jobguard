@@ -1,0 +1,15 @@
+model,group,importance
+RandomForest,F1 TF-IDF words,0.7932
+RandomForest,F2 embeddings,0.1572
+RandomForest,F3 contact/money counts,0.0017
+RandomForest,F3 named entities,0.0082
+RandomForest,F3 red flags,0.0029
+RandomForest,F3 style,0.0131
+RandomForest,F4 metadata,0.0237
+ExtraTrees,F1 TF-IDF words,0.7548
+ExtraTrees,F2 embeddings,0.0947
+ExtraTrees,F3 contact/money counts,0.0025
+ExtraTrees,F3 named entities,0.0177
+ExtraTrees,F3 red flags,0.0084
+ExtraTrees,F3 style,0.0081
+ExtraTrees,F4 metadata,0.1137

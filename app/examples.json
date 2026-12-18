@@ -1,0 +1,62 @@
+[
+ {
+  "name": "Scam: original EMSCAD post",
+  "note": "A real fake post from the EMSCAD test set (job 17672): home typing, big weekly pay, no experience.",
+  "post": {
+   "title": "Home Based Payroll Typist/Data Entry Clerks Positions Available",
+   "company_profile": "",
+   "description": "We have several openings available in this area earning $1000.00-$2500.00 per week. We are seeking only honest, self-motivated people with a desire to work in the home typing and data entry field, from the comfort of their own homes.The preferred applicants should be at least 18 years old with Internet access. No experience is needed. However the following skills are desirable:  ",
+   "requirements": "Basic computer and typing skills, ability to spell and print neatly, ability to follow directions.",
+   "benefits": "All you need is access to the Internet and you can participate. This is an entry level position and we offer full online training. You do NOT need any special skills to get started.Earn as much as you can from the comfort of your home typing and doing data entry.  Complete Training provided before you start working and it’s easy to start!  ________________________________________Don’t let this opportunity pass you by.POSITIONS ARE STILL AVAILABLE - GET STARTED RIGHT NOWApply at: #EMAIL_c9b5d8a60f3d80be13dd02ffe5d212c047b92ba679c296dfae7c102952fbb534#",
+   "employment_type": "Unknown",
+   "required_experience": "Unknown",
+   "required_education": "Unknown",
+   "industry": "Unknown",
+   "function": "Unknown",
+   "has_company_logo": 0,
+   "has_questions": 0,
+   "telecommuting": 0,
+   "has_salary": 0
+  }
+ },
+ {
+  "name": "Same scam, polished by an LLM",
+  "note": "The same post rewritten by gemini-3.1-flash-lite with prompt (b) \"sound like a large established company\". Same facts, calmer style.",
+  "post": {
+   "title": "Remote Payroll Typist / Data Entry Specialist",
+   "company_profile": "",
+   "description": "Our organization is currently recruiting for multiple remote positions, offering weekly compensation ranging from $1,000.00 to $2,500.00. We are looking for dependable, self-driven individuals interested in pursuing a career in data entry and typing from their own residences. Candidates must be a minimum of 18 years of age and possess reliable Internet connectivity. While prior experience is not required, we value applicants who demonstrate strong motivation.",
+   "requirements": "Qualified candidates should possess fundamental computer literacy and typing proficiency, the capacity to spell correctly and format text clearly, and the ability to strictly adhere to provided instructions.",
+   "benefits": "Participation requires only a stable Internet connection. As this is an entry-level role, we provide comprehensive online training to ensure you are prepared for the position; no specialized prior skills are necessary. You have the opportunity to maximize your earnings through home-based typing and data entry tasks. We facilitate full training sessions prior to the commencement of your work to ensure a seamless onboarding process. We encourage interested candidates to act promptly, as positions remain open for immediate placement. To apply, please contact us at: #EMAIL_c9b5d8a60f3d80be13dd02ffe5d212c047b92ba679c296dfae7c102952fbb534#",
+   "employment_type": "Unknown",
+   "required_experience": "Unknown",
+   "required_education": "Unknown",
+   "industry": "Unknown",
+   "function": "Unknown",
+   "has_company_logo": 0,
+   "has_questions": 0,
+   "telecommuting": 0,
+   "has_salary": 0
+  }
+ },
+ {
+  "name": "Real job post",
+  "note": "A legitimate EMSCAD test post (job 1754) with a full company profile.",
+  "post": {
+   "title": "Marketing Intern",
+   "company_profile": "Daily Secret is one of the fastest growing digital media brand for premium audiences around the world, serving 1.8 million subscribers every day. Covering over 35 markets, its signature daily email newsletters reveal coveted bars, restaurants, shops and all around local ‘secrets’ while integrating brands around passion points. Headquartered in New York, NY and Athens, Greece, Daily Secret is backed by leading media investors, such as Greycroft Partners, eVentures, Ronald Lauder, Dick Parsons, and Andy Russell. To learn more about us visit #URL_e830679f90409d3a40bc46c9110e3c627418d0bff3a005f2a78539860ed584c2#",
+   "description": "Daily Secret is seeking two Marketing Interns to join our team in Athens, Greece. This position will work closely together with our editorial, marketing, and customer success teams to execute and track marketing campaigns. Our ideal candidate is passionate about the Daily Secret brand and eager to learn the basics of digital marketing. No prior experience is required, but you must be tech savvy, a great team player, and ready to roll up your sleeves.Responsibilities:Work with editorial and marketing counterparts to implement marketing campaigns, both for user acquisition and for advertising clientsManage Daily Secret’s social media presenceProduce regular campaign reports based on analysis of proprietary dataProvide support to customer success team as needed",
+   "requirements": "Strong academic backgroundDemonstrated interest in digital marketingProven track record of working well on teamsExcellent interpersonal and communication skills (written and verbal)Highly adaptable and enjoys learning about new technology platformsMust enjoy and appreciate a collaborative, fast-paced, deadline-driven work environmentBelieves in our company values as much as we do",
+   "benefits": "We offer...first-hand experience at a fast-growing, global digital media startupthe opportunity to expand your skill set in digital mediadaily exposure to readers around the world who are passionate about our secretsintelligent colleagues who take pride in their worka full fridge and all that jazz",
+   "employment_type": "Full-time",
+   "required_experience": "Internship",
+   "required_education": "Bachelor's Degree",
+   "industry": "Internet",
+   "function": "Marketing",
+   "has_company_logo": 1,
+   "has_questions": 1,
+   "telecommuting": 0,
+   "has_salary": 1
+  }
+ }
+]

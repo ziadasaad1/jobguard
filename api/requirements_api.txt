@@ -1,0 +1,4 @@
+# Extra packages for the API (on top of requirements.txt)
+# python -m pip install -r requirements.txt -r api/requirements_api.txt
+fastapi>=0.110
+uvicorn>=0.29

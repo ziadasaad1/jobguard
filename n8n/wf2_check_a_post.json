@@ -1,0 +1,467 @@
+{
+  "name": "JobGuard - Check a post",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jobguard-check",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        16,
+        0
+      ],
+      "id": "21ee7d30-9c1e-47c4-97a0-df0f0ed4dc3d",
+      "name": "Webhook",
+      "webhookId": "fb15fbe9-6fc4-4f61-984f-6049e0ee72c6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://styles-velocity-centuries-brands.trycloudflare.com/analyse",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        0
+      ],
+      "id": "8c44bfd9-8e6f-4f54-9414-1c1a152b067f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.zone }}",
+                    "rightValue": "REAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7e4b28d3-398b-43e8-9d78-347c16f449ee"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Real"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "183fac3a-cffe-4dca-bb7f-9c39564bf046",
+                    "leftValue": "={{ $json.zone }}",
+                    "rightValue": "FRAUD",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FRAUD"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "12bf0f6f-1e97-4176-9f33-f573a1693ee5",
+                    "leftValue": "={{ $json.zone }}",
+                    "rightValue": "UNCERTAIN",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "UNCERTAIN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        464,
+        0
+      ],
+      "id": "4f9ef995-de70-4777-859a-a72765f84d4b",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1eb2e3df-eefb-499a-b81e-e30ff6e188e2",
+              "name": "decided_by",
+              "value": "ensemble",
+              "type": "string"
+            },
+            {
+              "id": "27a633f0-d41b-4038-8b00-bdb60e2fc899",
+              "name": "verdict",
+              "value": "={{ $json.zone }}",
+              "type": "string"
+            },
+            {
+              "id": "4304bc91-cc81-4b7a-8403-cbccef0245a5",
+              "name": "p",
+              "value": "={{ $json.p }}",
+              "type": "number"
+            },
+            {
+              "id": "9c6a6342-32b3-47e7-9f16-2d1895c67e1d",
+              "name": "zone",
+              "value": "={{ $json.zone }}",
+              "type": "string"
+            },
+            {
+              "id": "7953f273-bb7f-4ade-8d1f-5a3fc38432b0",
+              "name": "flags_found",
+              "value": "={{ $json.flags_found }}",
+              "type": "array"
+            },
+            {
+              "id": "06fb9577-dc2e-4aff-bc11-cfcb4ad2c3af",
+              "name": "meta_signals",
+              "value": "={{ $json.meta_signals }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        704,
+        -160
+      ],
+      "id": "fe9d15ff-56d4-4d37-ab18-0246da0687dc",
+      "name": "Ensemble verdict"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1328,
+        32
+      ],
+      "id": "feb40819-4a0e-4495-8ce5-c7d99215dcb9",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job post to judge:\n{{ $json.post_text }}\n\nEnsemble fraud probability p = {{ $json.p }} (uncertain band 0.032 to 0.481; single cut-off 0.2856).\nRed flags found by our regex: {{ $json.flags_found.map(f => f.label).join(', ') || 'none' }}\nMetadata signals: {{ $json.meta_signals.map(m => m.signal).join(', ') || 'none' }}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        688,
+        208
+      ],
+      "id": "59921c91-af94-4ccd-bd7f-0741d54f1203",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        704,
+        352
+      ],
+      "id": "4d1fdc10-7e9e-4416-a8a5-184fcfc2fe63",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "cXyFcNoVxLTWa6lg",
+          "name": "JobGuard Groq"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"verdict\": \"FRAUD\", \"confidence\": 0.8, \"matched_family\": \"Work-from-home typing / data entry\", \"reasons\": [\"Promises high weekly pay for typing with no experience\"], \"evidence\": [{\"source\": \"similar_scams\", \"detail\": \"Home Based Payroll Typist, similarity 0.45\"}]}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        416
+      ],
+      "id": "960227f9-bcb0-4522-a84f-87d66a1ad30a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6a2cd7d2-6aab-4ca6-bb0f-2412eb2f6677",
+              "name": "decided_by",
+              "value": "agent",
+              "type": "string"
+            },
+            {
+              "id": "72b1ce35-ccbb-4435-83d9-d66cd88b67f2",
+              "name": "verdict",
+              "value": "={{ $json.output.verdict.toUpperCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "dff4ac61-cddd-43a2-81ad-34aefa2ff96a",
+              "name": "confidence",
+              "value": "={{ $json.output.confidence }}",
+              "type": "number"
+            },
+            {
+              "id": "21beabfc-69f3-4a37-b56d-920a6921fd8f",
+              "name": "matched_family",
+              "value": "={{ $json.output.matched_family }}",
+              "type": "string"
+            },
+            {
+              "id": "7c1064c3-800d-457b-917b-5660418b31fe",
+              "name": "reasons",
+              "value": "={{ $json.output.reasons }}",
+              "type": "array"
+            },
+            {
+              "id": "9d67f7cc-747d-41a1-8cc5-bfc94def606f",
+              "name": "evidence",
+              "value": "={{ $json.output.evidence }}",
+              "type": "array"
+            },
+            {
+              "id": "51f34724-1df2-4ccd-9e34-bf1be54836a9",
+              "name": "p",
+              "value": "={{ $('HTTP Request').item.json.p }}",
+              "type": "number"
+            },
+            {
+              "id": "25841b94-7226-496a-a864-d51095c68082",
+              "name": "zone",
+              "value": "={{ $('HTTP Request').item.json.zone }}",
+              "type": "string"
+            },
+            {
+              "id": "ac74c4aa-72b8-4e81-973a-ee8d90013a36",
+              "name": "flags_found",
+              "value": "={{ $('HTTP Request').item.json.flags_found }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1040,
+        208
+      ],
+      "id": "1a487560-25ce-4fdc-ad74-8ac5de0ccaf4",
+      "name": "Agent verdict"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Returns the 5 known scam posts from our training data that are most similar to the current job post, each with its title, scam family and a similarity from 0 to 1. Use it before deciding. No input needed.",
+        "method": "POST",
+        "url": "https://styles-velocity-centuries-brands.trycloudflare.com/similar",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $('HTTP Request').item.json.post_text, k: 5 }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        768,
+        544
+      ],
+      "id": "85c10dfb-fc9c-4322-87e8-ae555e8fa994",
+      "name": "similar_scams"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Ensemble verdict",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ensemble verdict",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ensemble verdict": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Agent verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent verdict": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "similar_scams": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "21775822-7abd-4cff-8882-efd405c49cd0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bbee5b587d4aafe84d9866142287eeb5a586abbcd6f6e214af933a3d9727653b"
+  },
+  "nodeGroups": [],
+  "id": "mIYBXIR7Hk2xcdOM",
+  "tags": []
+}

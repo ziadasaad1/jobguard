@@ -1,0 +1,178 @@
+[
+  {
+    "id": "family_customer_service",
+    "type": "family",
+    "title": "Customer service / sales",
+    "text": "The largest scam family in our training data (226 of 599 fake posts). Titles look ordinary: customer service representative, call center agent, payroll clerk, sales associate. The text is generic and could fit almost any company: lists of soft skills, 'must have good communication', 'management experience a plus', with little about the actual employer, product or location. Industry is usually missing. On its own this family is hard to tell from real entry-level ads, so the agent should look for extra signs: pay that is high for the role, contact only through personal email or chat apps, no company profile, or requests for personal details before any interview. A vague customer-service ad with none of these signs is not enough for FRAUD.",
+    "source": "EMSCAD train analysis (reports/scam_families.md, family 7)",
+    "url": ""
+  },
+  {
+    "id": "family_admin_data_entry",
+    "type": "family",
+    "title": "Admin assistant / data entry",
+    "text": "The second largest family (126 fake posts). Titles such as administrative assistant, receptionist, clerical worker, data entry admin, often with 'work from home' or '*URGENT*' added. Many are tagged with the Accounting industry. The duties are simple office tasks that need no special skill, and the post promises quick hiring. Scammers use this role because it attracts many applicants and makes it natural to later ask for personal details 'for payroll' or to send a fake check for 'office equipment'. Signs that push towards FRAUD: remote admin work with unusually high pay, hiring without an interview, chat-app contact, or buying equipment through the employer. A plain office-assistant ad from a named company with a real profile is usually REAL.",
+    "source": "EMSCAD train analysis (reports/scam_families.md, family 1)",
+    "url": ""
+  },
+  {
+    "id": "family_easy_money",
+    "type": "family",
+    "title": "Easy money (no experience, cash, fee)",
+    "text": "51 fake posts built around the money, not the job. Typical wording: 'no experience needed', 'earn cash in your free time', 'make money per day', 'part time, start today', sometimes network-marketing or social-media money trends. Titles are vague, like 'Immediate staff needed for cash positions'. Some ask the applicant to pay a small fee for a starter kit, training or registration. The pattern is a promise of easy income for anyone, with almost no description of the employer, the tasks or the workplace. When a post combines easy money, no experience and any upfront payment, it is a strong FRAUD case even if the writing is polished.",
+    "source": "EMSCAD train analysis (reports/scam_families.md, family 4)",
+    "url": ""
+  },
+  {
+    "id": "family_home_typing",
+    "type": "family",
+    "title": "Work-from-home typing / data entry",
+    "text": "50 fake posts that offer home-based typing, payroll typist or data-entry clerk jobs. They repeat the same template: earn about $100-$200 a day, work from home, only a computer and internet access are needed, no experience required, get started right away. The work is described in one or two lines while the pay and flexibility get most of the text. Real data-entry jobs rarely pay this much for unskilled typing. Rewritten versions of these posts keep the same facts (high daily pay, home typing, no experience) even when the language sounds professional, so the agent should judge those facts, not the style. This is one of the clearest FRAUD families.",
+    "source": "EMSCAD train analysis (reports/scam_families.md, family 5)",
+    "url": ""
+  },
+  {
+    "id": "family_signing_bonus",
+    "type": "family",
+    "title": "Signing-bonus / referral template",
+    "text": "44 fake posts that share one recruiting template across very different roles, from optical sales to senior engineering manager. The text promises a signing bonus, a referral programme, 'access to perks', a 'compensation package' and says the recruiter 'represents candidates'. The same paragraphs appear word for word under unrelated job titles, which is the main warning sign: a real employer writes about the specific role. Many are labelled Oil & Energy. If a post's benefits section reads like a generic bonus-and-perks block that does not match the job, and the company details are thin, treat it as a sign of this family.",
+    "source": "EMSCAD train analysis (reports/scam_families.md, family 6)",
+    "url": ""
+  },
+  {
+    "id": "family_copied_oil_gas",
+    "type": "family",
+    "title": "Copied oil-and-gas company text",
+    "text": "43 fake posts that copy the 'about us' text of a large, real engineering company in the oil and gas industry. The company description sounds credible (global provider, engineering, petroleum recovery, field employees) and the titles are skilled roles such as HSE manager or test engineer. The fraud is impersonation: a real company's name and profile are pasted in, but the contact details, application route or location do not belong to that company. Polished corporate text is therefore not proof of a real job. The agent should check whether the contact method fits a large firm (official site versus personal email or chat app) and whether the role details match the copied profile.",
+    "source": "EMSCAD train analysis (reports/scam_families.md, family 0)",
+    "url": ""
+  },
+  {
+    "id": "family_copied_recruiter",
+    "type": "family",
+    "title": "One recruiting profile copied many times",
+    "text": "43 fake posts that reuse one staffing partnership profile, copied 43 times, including its spelling mistakes. The profile talks about 'streamlining the hiring process', a 'more efficient recruiting model' and a 'geographical, cultural and professional fit', then describes a well-known tech company that has nothing to do with the advertised jobs. The jobs themselves are field work such as lawn maintenance, property preservation crews or instrument technicians. The mismatch between a famous company's story and unrelated manual jobs, plus identical text across many posts, is the signal. The pattern is impersonation of a real company to look trustworthy.",
+    "source": "EMSCAD train analysis (reports/scam_families.md, family 3)",
+    "url": ""
+  },
+  {
+    "id": "family_business_financing",
+    "type": "family",
+    "title": "Small-business financing, 'no credit'",
+    "text": "A small family (16 fake posts) of sales jobs for a company that sells financing to small and medium-sized businesses, with phrases like 'no credit needed' and 'business owners'. Titles carry large salary ranges in the title itself, for example account or agency sales managers at $80,000-$175,000 a year. The salary is far above what the vague duties justify and is used as the hook. Industry is usually Financial Services. Large pay in the title, a financing product that 'needs no credit', and few details about the employer together point to FRAUD.",
+    "source": "EMSCAD train analysis (reports/scam_families.md, family 2)",
+    "url": ""
+  },
+  {
+    "id": "red_flag_personal_email",
+    "type": "red_flag",
+    "title": "Red flag: personal email address",
+    "text": "The post asks applicants to write to a free personal mailbox (Gmail, Yahoo, Hotmail and similar) instead of a company domain or an application system. Real companies, and especially large ones, almost always recruit through their own domain or a job portal. In EMSCAD this pattern is rare in both classes after cleaning, so its absence proves nothing, but when it appears together with a big-company profile it is a strong sign of impersonation. A strong fraud sign.",
+    "source": "JobGuard red-flag rules (app/jobguard_core.py FLAG_INFO)",
+    "url": ""
+  },
+  {
+    "id": "red_flag_chat_app",
+    "type": "red_flag",
+    "title": "Red flag: chat-app contact",
+    "text": "The post moves the conversation to WhatsApp, Telegram, Signal or a similar messaging app, sometimes for the 'interview' itself. Real employers interview through company email, phone, video calls or in person. Chat apps let scammers stay anonymous and move fast. In our data this flag appears in about 2% of real posts, so it is not automatic proof, but combined with high pay, no experience or a request for money or personal details, it is a strong fraud sign.",
+    "source": "JobGuard red-flag rules (app/jobguard_core.py FLAG_INFO)",
+    "url": ""
+  },
+  {
+    "id": "red_flag_no_experience",
+    "type": "red_flag",
+    "title": "Red flag: no experience needed",
+    "text": "The post stresses that anyone can do the job: 'no experience required', 'no skills needed', 'we train you'. This is a classic lure because it widens the pool of victims. In EMSCAD it appears in about 5% of fake posts and under 1% of real ones. Many honest entry-level jobs also say this, so it is a medium sign on its own. It becomes strong when paired with high pay: 'no experience' plus '$200 a day' is a typical scam pattern.",
+    "source": "JobGuard red-flag rules (app/jobguard_core.py FLAG_INFO)",
+    "url": ""
+  },
+  {
+    "id": "red_flag_work_from_home",
+    "type": "red_flag",
+    "title": "Weak sign: work from home",
+    "text": "The post offers remote or home-based work. Scams use this as bait (about 13% of fake posts in EMSCAD mention it), but it also appears in about 6% of real posts, and remote work is now normal for many honest jobs. Work from home alone is a weak sign and should not decide a verdict. It matters only together with other signs: unskilled tasks with high pay, buying equipment through the employer, or contact through chat apps.",
+    "source": "JobGuard red-flag rules (app/jobguard_core.py FLAG_INFO)",
+    "url": ""
+  },
+  {
+    "id": "red_flag_earn_money",
+    "type": "red_flag",
+    "title": "Red flag: money bait",
+    "text": "The post leads with how much you can earn ('earn $500 a day', 'make money fast', 'unlimited income') instead of describing the work. This is the strongest single text signal in our data: about 24% of fake posts use it versus about 3.5% of real ones. Real employers usually state a salary range calmly, inside the post. Pay that is far above the role's normal level, especially for unskilled work, points to FRAUD. A strong fraud sign.",
+    "source": "JobGuard red-flag rules (app/jobguard_core.py FLAG_INFO)",
+    "url": ""
+  },
+  {
+    "id": "red_flag_urgent",
+    "type": "red_flag",
+    "title": "Weak sign: urgency",
+    "text": "Phrases like 'urgent', 'apply now', 'immediate start' or 'limited spots'. General advice treats pressure as a scam tactic, but in EMSCAD urgency is actually more common in real posts (about 13%) than in fake ones (about 7%), because busy employers often need staff quickly. Urgency alone must not push a post towards FRAUD. Treat it as a weak sign that only matters if the urgency is used to rush a payment or the sharing of personal details.",
+    "source": "JobGuard red-flag rules (app/jobguard_core.py FLAG_INFO)",
+    "url": ""
+  },
+  {
+    "id": "red_flag_upfront_fee",
+    "type": "red_flag",
+    "title": "Red flag: upfront fee",
+    "text": "The applicant must pay before starting: a training course, starter kit, certification, background check, equipment, or registration. Honest employers do not charge people to get a job. A related trick is sending a check to buy equipment and asking the applicant to forward part of the money; the check later bounces. This flag is rare in EMSCAD text but almost never appears in real posts, so when it is present it is one of the strongest fraud signs.",
+    "source": "JobGuard red-flag rules (app/jobguard_core.py FLAG_INFO)",
+    "url": ""
+  },
+  {
+    "id": "red_flag_id_bank_request",
+    "type": "red_flag",
+    "title": "Weak sign in our data: ID or bank details",
+    "text": "The post mentions bank account, passport, social security or ID details. Asking for these before any hiring decision is a well-known scam step. But in EMSCAD this wording is more common in real posts (about 8.5%) than in fake ones (about 4%), because real employers mention payroll forms, direct deposit and work-eligibility checks after hiring. So the agent should ask when the details are requested: as part of normal onboarding after an offer is a weak sign; before an interview, or by chat app, is a strong fraud sign.",
+    "source": "JobGuard red-flag rules (app/jobguard_core.py FLAG_INFO)",
+    "url": ""
+  },
+  {
+    "id": "guidance_ftc_job_scams",
+    "type": "guidance",
+    "title": "FTC advice: how to spot a job scam",
+    "text": "Summary of US Federal Trade Commission advice. Scammers advertise in the same places as honest employers: job sites, social media and ads. Their goal is your money or your personal information. Key rules: never pay to get a job, since honest employers and the federal government do not charge applicants; an offer of a lot of money for little work is almost certainly a scam; if someone sends you a check and asks you to send part of it back or buy equipment with it, it is a fake-check scam; and unexpected texts offering a job you never applied for are usually scams. Research the company independently before sharing personal details.",
+    "source": "US Federal Trade Commission consumer advice (summarised in our own words)",
+    "url": "https://consumer.ftc.gov/articles/job-scams"
+  },
+  {
+    "id": "guidance_fbi_fake_listings",
+    "type": "guidance",
+    "title": "FBI IC3 advice: fake job listings that steal personal information",
+    "text": "Summary of an FBI Internet Crime Complaint Center public service announcement. Criminals pose as real employers by copying company websites and posting fake openings on popular job boards. They run fast, remote 'interviews', make quick offers, then ask for personal information or money (for example for equipment or background checks). Advice: search the company name and contact details yourself; be suspicious if interviews happen only by chat or email; never give bank or ID details or send money before you have verified the employer through its official channels; and be careful with job ads that offer unusually high salaries and many perks.",
+    "source": "FBI Internet Crime Complaint Center PSA I-012120-PSA (summarised in our own words)",
+    "url": "https://www.ic3.gov/PSA/2020/PSA200121"
+  },
+  {
+    "id": "guidance_fbi_task_scams",
+    "type": "guidance",
+    "title": "FBI IC3 advice: work-from-home task scams",
+    "text": "Summary of a 2024 FBI public service announcement. Scammers offer remote jobs with very simple tasks, such as rating products or restaurants or clicking a button to 'optimise' a service, often after contacting people unexpectedly by text or messaging apps. Victims are shown fake earnings and then told to deposit their own money, often cryptocurrency, to unlock pay or continue working. Advice: a real employer never asks you to pay to receive your salary; be wary of unsolicited job offers and of jobs where simple clicking tasks pay well.",
+    "source": "FBI Internet Crime Complaint Center PSA I-060424-PSA (summarised in our own words)",
+    "url": "https://www.ic3.gov/PSA/2024/PSA240604"
+  },
+  {
+    "id": "guidance_emscad_metadata",
+    "type": "guidance",
+    "title": "What our data says about metadata signals",
+    "text": "Facts from the EMSCAD training data. A missing company profile is the biggest metadata difference: about 67% of fake posts have no company profile, versus about 16% of real posts. So a missing profile raises suspicion, but many real posts also lack one, and it should not decide a verdict alone. A company logo appears on about 34% of fake posts versus 82% of real ones, and screening questions on about 28% versus 50%. A listed salary is more common in fake posts (about 26%) than in real ones (about 15%), because scammers use pay as bait. All of these are weaker than concrete fraud signs such as fees, chat-app contact or unrealistic pay.",
+    "source": "EMSCAD train analysis (reports/f4_metadata.md)",
+    "url": ""
+  },
+  {
+    "id": "real_staffing_agency",
+    "type": "guidance",
+    "title": "Looks odd but usually real: staffing-agency posts for 'our client'",
+    "text": "Many real posts are written by recruitment or staffing agencies on behalf of an unnamed employer: 'our client, a leading company in...', 'we are hiring for our client'. They hide the employer's name, describe the agency instead of the workplace, and often lack a company profile for the actual employer. This made our ensemble raise false alarms: 5 of our 10 test false alarms were agency posts of this kind. Such posts are usually REAL. Only call them FRAUD if other strong signs appear, such as upfront fees, chat-app contact, pay far above the role, or requests for bank or ID details before an interview.",
+    "source": "JobGuard error analysis (test false alarms)",
+    "url": ""
+  },
+  {
+    "id": "real_short_no_profile",
+    "type": "guidance",
+    "title": "Looks odd but usually real: short ads with no company profile",
+    "text": "Some real employers, especially small businesses, write very short ads: a title, a few lines of duties, maybe a location, and no company profile, benefits or salary. Because missing profiles are common in fake posts, the ensemble sometimes scores these as risky. A short, plain ad with normal pay, ordinary duties and no fraud signs (no fees, no chat-app contact, no money bait, no early requests for personal details) is usually REAL. Shortness and a missing profile alone are not evidence of fraud.",
+    "source": "JobGuard error analysis (test false alarms)",
+    "url": ""
+  }
+]

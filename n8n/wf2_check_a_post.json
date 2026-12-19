@@ -196,7 +196,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Job post to judge:\n{{ $json.post_text }}\n\nEnsemble fraud probability p = {{ $json.p }} (uncertain band 0.032 to 0.481; single cut-off 0.2856).\nRed flags found by our regex: {{ $json.flags_found.map(f => f.label).join(', ') || 'none' }}\nMetadata signals: {{ $json.meta_signals.map(m => m.signal).join(', ') || 'none' }}",
+        "text": "=Job post to judge:\n{{ $json.post_text }}\n\nEnsemble fraud probability p = {{ $json.p }} (uncertain band 0.032 to 0.481; single cut-off 0.2856).\nRed flags found by our regex: {{ $json.flags_found.map(f => f.label).join(', ') || 'none' }}\nMetadata signals: {{ $json.meta_signals.map(m => m.signal).join(', ') || 'none' }}\nAnswer only in the required JSON format. The \"verdict\" field must be exactly \"FRAUD\" or \"REAL\".",
         "hasOutputParser": true,
         "options": {}
       },
@@ -257,7 +257,7 @@
             {
               "id": "72b1ce35-ccbb-4435-83d9-d66cd88b67f2",
               "name": "verdict",
-              "value": "={{ $json.output.verdict.toUpperCase() }}",
+              "value": "={{ /fraud|scam|fake/i.test($json.output.verdict) ? 'FRAUD' : 'REAL' }}",
               "type": "string"
             },
             {
@@ -456,7 +456,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "21775822-7abd-4cff-8882-efd405c49cd0",
+  "versionId": "cc8ffddf-2514-4cca-88a0-da4bf9a00601",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "bbee5b587d4aafe84d9866142287eeb5a586abbcd6f6e214af933a3d9727653b"

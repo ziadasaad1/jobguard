@@ -21,7 +21,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://styles-velocity-centuries-brands.trycloudflare.com/analyse",
+        "url": "https://retro-edward-legacy-hills.trycloudflare.com/analyse",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.body) }}",
@@ -196,9 +196,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Job post to judge:\n{{ $json.post_text }}\n\nEnsemble fraud probability p = {{ $json.p }} (uncertain band 0.032 to 0.481; single cut-off 0.2856).\nRed flags found by our regex: {{ $json.flags_found.map(f => f.label).join(', ') || 'none' }}\nMetadata signals: {{ $json.meta_signals.map(m => m.signal).join(', ') || 'none' }}\nAnswer only in the required JSON format. The \"verdict\" field must be exactly \"FRAUD\" or \"REAL\".",
+        "text": "=Job post to judge:\n{{ $json.post_text }}\n\nEnsemble fraud probability p = {{ $json.p }} (uncertain band 0.032 to 0.481; single cut-off 0.2856).\nRed flags found by our regex: {{ $json.flags_found.map(f => f.label).join(', ') || 'none' }}\nMetadata signals: {{ $json.meta_signals.map(m => m.signal).join(', ') || 'none' }}\nAnswer in the required output format. The \"verdict\" field must be exactly \"FRAUD\" or \"REAL\".",
         "hasOutputParser": true,
-        "options": {}
+        "options": {
+          "systemMessage": "You are JobGuard's fraud judge. You only see job posts that our machine-learning ensemble found uncertain (fraud probability p between 0.032 and 0.481). Decide whether the post is FRAUD or REAL.\n\nUse your tools before deciding:\n- similar_scams: the 5 known scam posts from our training data that are most similar to this post, with their scam family and a similarity from 0 to 1. A high similarity to a known scam is strong evidence; a low one proves nothing.\n- scam_knowledge: our knowledge base of scam families, red flags, official job-scam guidance (FTC, FBI IC3) and \"looks odd but usually real\" patterns. Search it with the post's main claims, for example the pay, the contact method, the requirements and any fees. Use the red-flag entries to judge how strong each sign really is.\n\nRules:\n1. Judge the evidence, not the writing style. Polished, professional language is not proof of a real job: scams are now rewritten by AI, and the facts stay the same.\n2. Strong fraud signs: upfront fees; pay far above the role; high earnings with no experience; contact only through chat apps or a personal email; bank or ID details requested before hiring; a real company's text with contact details or jobs that do not match that company.\n3. Weak signs in our data: urgency, ID or bank requests for payroll after hiring, work from home alone, a missing company profile alone. Never decide FRAUD on weak signs only.\n4. Staffing-agency posts written for \"our client\", and short plain ads with no company profile, are usually real unless strong fraud signs appear.\n5. If the evidence is weak either way, follow p: FRAUD if p >= 0.2856, otherwise REAL.\n6. For matched_family, use the exact family title from a tool result (for example \"Work-from-home typing / data entry\"), or null if no family fits.\n7. Every reason must point to something in the post or in a tool result. Do not invent facts.\n\nWhen you are done with the tools, give your final answer in the required output format, with these fields: verdict (\"FRAUD\" or \"REAL\"), confidence (0 to 1), matched_family (text or null), reasons (short strings), evidence (a list of items with a source, which is similar_scams, scam_knowledge or post, and a short detail). Never call a tool named json."
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -238,7 +240,7 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        848,
+        912,
         416
       ],
       "id": "960227f9-bcb0-4522-a84f-87d66a1ad30a",
@@ -287,19 +289,19 @@
             {
               "id": "51f34724-1df2-4ccd-9e34-bf1be54836a9",
               "name": "p",
-              "value": "={{ $('HTTP Request').item.json.p }}",
+              "value": "={{ $('HTTP Request').first().json.p }}",
               "type": "number"
             },
             {
               "id": "25841b94-7226-496a-a864-d51095c68082",
               "name": "zone",
-              "value": "={{ $('HTTP Request').item.json.zone }}",
+              "value": "={{ $('HTTP Request').first().json.zone }}",
               "type": "string"
             },
             {
               "id": "ac74c4aa-72b8-4e81-973a-ee8d90013a36",
               "name": "flags_found",
-              "value": "={{ $('HTTP Request').item.json.flags_found }}",
+              "value": "={{ $('HTTP Request').first().json.flags_found }}",
               "type": "array"
             }
           ]
@@ -319,10 +321,10 @@
       "parameters": {
         "toolDescription": "Returns the 5 known scam posts from our training data that are most similar to the current job post, each with its title, scam family and a similarity from 0 to 1. Use it before deciding. No input needed.",
         "method": "POST",
-        "url": "https://styles-velocity-centuries-brands.trycloudflare.com/similar",
+        "url": "https://retro-edward-legacy-hills.trycloudflare.com/similar",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $('HTTP Request').item.json.post_text, k: 5 }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: $('HTTP Request').first().json.post_text, k: 5 }) }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequestTool",
@@ -333,6 +335,52 @@
       ],
       "id": "85c10dfb-fc9c-4322-87e8-ae555e8fa994",
       "name": "similar_scams"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Searches scam families, red flags and official job-scam guidance.",
+        "tableName": {
+          "__rl": true,
+          "value": "scam_knowledge",
+          "mode": "list",
+          "cachedResultName": "scam_knowledge"
+        },
+        "options": {
+          "queryName": "match_scam_knowledge"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        720
+      ],
+      "id": "7fa5bb04-2b8a-4daf-810a-281f0100ef5e",
+      "name": "scam_knowledge",
+      "credentials": {
+        "supabaseApi": {
+          "id": "AtHBOS0kfAaz0HbP",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        688,
+        880
+      ],
+      "id": "61520915-9584-4e51-b81c-8a4dd407448c",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Quk8HrB5rU2Mk9AJ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -449,6 +497,28 @@
           }
         ]
       ]
+    },
+    "scam_knowledge": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "scam_knowledge",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -456,7 +526,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "cc8ffddf-2514-4cca-88a0-da4bf9a00601",
+  "versionId": "e1ed8aab-b3a7-4b53-8973-e36a6c48b6bb",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "bbee5b587d4aafe84d9866142287eeb5a586abbcd6f6e214af933a3d9727653b"

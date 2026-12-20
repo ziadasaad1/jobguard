@@ -63,6 +63,7 @@ section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"][aria-current=
 .jg-hero p {{ margin: 0; color: #c9d6e6; font-size: .98rem; max-width: 820px; }}
 .jg-kicker {{ font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8fb6e8; margin-bottom: 6px; }}
 .jg-card {{ background: {SURFACE}; border: 1px solid #e6e8ec; border-radius: 16px; padding: 18px 20px; min-height: 300px; }}
+.st-key-judge_card {{ background: {SURFACE}; border-radius: 16px !important; border: 1px solid #e6e8ec !important; padding: 18px 20px; }}
 .st-key-gauge_card, .st-key-details_card {{ background: {SURFACE}; border-radius: 16px !important; border: 1px solid #e6e8ec !important; padding: 18px 20px; min-height: 300px; }}
 .jg-card h4 {{ margin: 0 0 8px 0; font-size: .82rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: {INK2}; }}
 .jg-verdict {{ display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.35rem; padding: 8px 16px; border-radius: 999px; }}
@@ -247,6 +248,8 @@ def page_check():
         with st.spinner("Cleaning text, building features, scoring…"):
             st.session_state["result"] = jg.analyse(post)
             st.session_state["last_text"] = st.session_state["result"]["full_text"]
+            st.session_state["last_post"] = post          # sent to the n8n AI judge if uncertain
+            st.session_state.pop("judge", None)
 
     if "result" in st.session_state:
         show_result(st.session_state["result"], jg)
@@ -290,6 +293,9 @@ def show_result(r, jg):
             <p class="jg-muted" style="margin-top:12px">{n_flags} expert red flag{'s' if n_flags != 1 else ''} found in the text.</p></div>""",
                     unsafe_allow_html=True)
 
+    if zone == "UNCERTAIN":
+        ai_judge_card()
+
     st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
     tabs = st.tabs([":material/flag: Warning signs", ":material/ink_highlighter: Highlighted post",
                     ":material/badge: Entities & style", ":material/hub: Similar known scams"])
@@ -306,6 +312,66 @@ def show_result(r, jg):
         entities_and_style(r)
     with tabs[3]:
         similar_block(r["full_text"])
+
+
+N8N_ENV = "JOBGUARD_N8N_WEBHOOK"  # production webhook of the n8n workflow "JobGuard - Check a post"
+
+
+def ai_judge_card():
+    """UNCERTAIN posts only: send the post to the n8n agentic judge and show its verdict."""
+    import requests
+
+    post = st.session_state.get("last_post")
+    st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
+    with st.container(key="judge_card"):
+        st.markdown(f"<h4 style='margin:0;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;"
+                    f"color:{INK2}'>AI judge (n8n)</h4>", unsafe_allow_html=True)
+        st.caption("The ensemble is unsure, so this post can go to the RAG-grounded AI agent in n8n. "
+                   "It checks the most similar known scams and the scam knowledge base, then decides.")
+        url = st.text_input("n8n webhook URL (production)", value=os.environ.get(N8N_ENV, ""),
+                            key="n8n_url", placeholder="https://<your-n8n>/webhook/jobguard-check")
+        if st.button("Ask the AI judge", icon=":material/smart_toy:", key="ask_judge",
+                     disabled=not (url.strip() and post)):
+            with st.spinner("The agent is checking similar scams and the knowledge base…"):
+                try:
+                    resp = requests.post(url.strip(), json=post, timeout=120)
+                    resp.raise_for_status()
+                    data = resp.json()
+                    st.session_state["judge"] = (data[0] if data else {}) if isinstance(data, list) else data
+                except Exception as e:  # network, timeout, non-JSON answer
+                    st.session_state["judge"] = {"error": str(e)}
+
+        j = st.session_state.get("judge")
+        if not j:
+            if not url.strip():
+                st.info(f"Paste the workflow's production webhook URL above, or set the `{N8N_ENV}` "
+                        "environment variable before starting the app.")
+            return
+        if "error" in j:
+            st.error(f"Could not reach the AI judge: {j['error']}. Check that the n8n workflow is published "
+                     "and that the JobGuard API and its tunnel are running.")
+            return
+
+        if isinstance(j.get("output"), dict):  # agent fields may arrive nested under "output"
+            j = {**j["output"], **{k: v for k, v in j.items() if k != "output"}}
+        verdict = str(j.get("verdict", "?")).upper()
+        color, tint = (CRIT, "#fde8e8") if verdict == "FRAUD" else (GOOD, "#e3f6e6")
+        conf = j.get("confidence")
+        conf_txt = f" · confidence {float(conf):.0%}" if isinstance(conf, (int, float)) else ""
+        family = j.get("matched_family") or "none"
+        by = "the ensemble" if j.get("decided_by") == "ensemble" else "the AI agent"
+        st.markdown(f"""<span class="jg-verdict" style="background:{tint};color:{color}">
+            {"⚠ Fraud" if verdict == "FRAUD" else "✓ Real"}</span>
+            <span class="jg-muted">&nbsp;decided by {by}{conf_txt} · scam family: <b>{html.escape(str(family))}</b></span>""",
+                    unsafe_allow_html=True)
+        reasons = "".join(f"<li>{html.escape(str(x))}</li>" for x in j.get("reasons") or [])
+        evidence = "".join(
+            f"<li><b>{html.escape(str(e.get('source', '')))}</b>: {html.escape(str(e.get('detail', '')))}</li>"
+            for e in (j.get("evidence") or []) if isinstance(e, dict))
+        c1, c2 = st.columns(2, gap="large")
+        c1.markdown(f"**Reasons**<ul>{reasons or '<li>none given</li>'}</ul>", unsafe_allow_html=True)
+        c2.markdown(f"**Evidence** <span class='jg-muted'>(post · similar_scams · scam_knowledge)</span>"
+                    f"<ul>{evidence or '<li>none given</li>'}</ul>", unsafe_allow_html=True)
 
 
 def warning_signs(r):

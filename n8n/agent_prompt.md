@@ -25,5 +25,4 @@ Rules:
 6. For matched_family, use the exact family title from a tool result (for example "Work-from-home typing / data entry"), or null if no family fits.
 7. Every reason must point to something in the post or in a tool result. Do not invent facts.
 
-Answer only with JSON in this format:
-{"verdict": "FRAUD" or "REAL", "confidence": 0-1, "matched_family": text or null, "reasons": [short strings], "evidence": [{"source": "similar_scams" or "scam_knowledge" or "post", "detail": short text}]}
+When you are done with the tools, give your final answer in the required output format, with these fields: verdict ("FRAUD" or "REAL"), confidence (0 to 1), matched_family (text or null), reasons (short strings), evidence (a list of items with a source, which is similar_scams, scam_knowledge or post, and a short detail). Never call a tool named json.

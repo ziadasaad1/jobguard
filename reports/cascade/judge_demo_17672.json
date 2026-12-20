@@ -1,0 +1,46 @@
+[
+  {
+    "decided_by": "agent",
+    "verdict": "FRAUD",
+    "confidence": 0.85,
+    "matched_family": "Work-from-home typing / data entry",
+    "reasons": [
+      "Weekly pay $1,000-$2,500 far exceeds typical entry-level data entry wages",
+      "No experience required for high-paying remote role",
+      "Contact limited to email only, no company details provided",
+      "Post matches known scam family with similar wording and pay range"
+    ],
+    "evidence": [
+      {
+        "source": "similar_scams",
+        "detail": "Similarity 0.233 to known scam \"Home Based Payroll Typist/Data Entry Clerks Positions Available\" (family Work-from-home typing / data entry)"
+      },
+      {
+        "source": "scam_knowledge",
+        "detail": "Red flag: money bait – high earnings advertised for unskilled work"
+      },
+      {
+        "source": "scam_knowledge",
+        "detail": "Red flag: no experience needed paired with high pay"
+      },
+      {
+        "source": "post",
+        "detail": "Post states weekly compensation $1,000.00 to $2,500.00, no experience required, remote, email contact only"
+      }
+    ],
+    "p": 0.2652,
+    "zone": "UNCERTAIN",
+    "flags_found": [
+      {
+        "flag": "rf_no_experience",
+        "label": "No experience needed",
+        "meaning": "Promises a job anyone can do, a classic lure."
+      },
+      {
+        "flag": "rf_work_from_home",
+        "label": "Work from home",
+        "meaning": "Remote work is normal, but scams use it as bait very often."
+      }
+    ]
+  }
+]

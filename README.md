@@ -94,7 +94,7 @@ On the full EMSCAD test set the ensemble reaches **fraud F1 0.883**, beating the
 The cascade's middle band is judged by an AI agent in n8n. The ensemble answers confident posts at once; only uncertain posts (9.5% of test posts, 30.4% of rewritten ones) reach the LLM.
 
 <p align="center">
-  <img src="docs/images/n8n_workflow.png" alt="n8n workflow: webhook, JobGuard API, cascade switch, AI agent with a retrieval tool" width="900">
+  <img src="docs/images/n8n_workflow.png" alt="n8n workflow: webhook, JobGuard API, cascade switch, AI agent with two retrieval tools" width="900">
 </p>
 
 | Step | Node | What happens |
@@ -104,7 +104,8 @@ The cascade's middle band is judged by an AI agent in n8n. The ensemble answers 
 | 3 | Switch | `REAL` (p < 0.032) and `FRAUD` (p ≥ 0.481) are answered at once, with no LLM call |
 | 4 | AI Agent (`openai/gpt-oss-120b` on Groq, temperature 0) | Uncertain posts only: the agent decides which tools to call, then returns a JSON verdict |
 | 5 | Tool `similar_scams` → `POST /similar` | Retrieves the 5 most similar known scams (TF-IDF over the 599 training scams) with their scam family |
-| 6 | Respond to Webhook | `decided_by`, `verdict`, `confidence`, `matched_family`, `reasons`, `evidence`, `p`, `zone` |
+| 6 | Tool `scam_knowledge` → Supabase vector store | Searches our knowledge base (`n8n/knowledge_base.json`: 8 scam families, 8 red flags with their EMSCAD caveats, FTC and FBI IC3 guidance, and 2 "looks odd but usually real" patterns) and returns the 4 closest entries, using Gemini `gemini-embedding-001` embeddings |
+| 7 | Respond to Webhook | `decided_by`, `verdict`, `confidence`, `matched_family`, `reasons`, `evidence`, `p`, `zone` |
 
 **Example.** The LLM-polished scam from the top of this page (p = 0.253, uncertain) comes back as **FRAUD**, family *Work-from-home typing / data entry*, with evidence citing the known scam *"Home Based Payroll Typist/Data Entry Clerks"*, the template it was rewritten from.
 
@@ -123,9 +124,11 @@ python -m uvicorn api.main:app --port 8000        # API, test page at http://loc
 cloudflared tunnel --url http://localhost:8000     # only when n8n runs in the cloud
 ```
 
-In n8n: **Import from file** → `n8n/wf2_check_a_post.json` → put your API address (`http://localhost:8000` or the tunnel URL) in the **HTTP Request** and **similar_scams** nodes → add a Groq credential to **Groq Chat Model** → send a post to the webhook (`POST …/webhook/jobguard-check`).
+The knowledge base is loaded once: run `n8n/supabase_setup.sql` in the Supabase SQL editor (table `scam_knowledge`, search function `match_scam_knowledge`, `vector(3072)`), then import `n8n/wf1_load_knowledge_base.json`, add the same Supabase and Gemini credentials, and run it (22 rows). Running it again adds duplicates; empty the table first with `truncate scam_knowledge;`.
 
-> **Note.** The judge model shares its family with one of the four rewriting models (gpt-oss-120b wrote 100 of the 506 rewrites), so a judge evaluation on EMSCAD-LLM should report the other three models' rewrites separately. A second tool, `scam_knowledge` (vector search over scam families, red flags and public guidance in Supabase), is being added.
+In n8n: **Import from file** → `n8n/wf2_check_a_post.json` → put your API address (`http://localhost:8000` or the tunnel URL) in the **HTTP Request** and **similar_scams** nodes → add a Groq credential to **Groq Chat Model** → add a Supabase credential to **scam_knowledge** and a Google Gemini credential to its **Embeddings Google Gemini** node → send a post to the webhook (`POST …/webhook/jobguard-check`).
+
+> **Note.** The judge model shares its family with one of the four rewriting models (gpt-oss-120b wrote 100 of the 506 rewrites), so a judge evaluation on EMSCAD-LLM should report the other three models' rewrites separately.
 
 ## 🚀 Quick start
 
